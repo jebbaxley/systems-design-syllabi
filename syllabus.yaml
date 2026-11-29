@@ -1,85 +1,176 @@
 track: systems-design-principal
+version: 2
 level_from: senior
 level_to: principal
 duration_weeks: 24
 weekly_hours: 6
-spine: "Designing Data-Intensive Applications (Kleppmann); Google SRE book; Borg, Raft, Dynamo, Spanner papers"
+spine: [ddia-2e, sre-book, van-steen-ds4]
 exit_criteria:
   - Run a 45-minute design interview end to end with explicit tradeoffs, failure modes, and cost
   - Author 6+ design docs with ADRs in this repo
   - Build and explain toy versions of consensus, a scheduler, and a KV store
+
+books:
+  - id: ddia-2e
+    title: "Designing Data-Intensive Applications"
+    subtitle: "The Big Ideas Behind Reliable, Scalable, and Maintainable Systems"
+    authors: ["Martin Kleppmann", "Chris Riccomini"]
+    edition: 2
+    year: 2026
+    publisher: "O'Reilly Media"
+    isbn13: "9781098119065"
+    free_url: null
+    verified: true
+  - id: sre-book
+    title: "Site Reliability Engineering"
+    subtitle: "How Google Runs Production Systems"
+    authors: ["Betsy Beyer", "Chris Jones", "Jennifer Petoff", "Niall Richard Murphy"]
+    edition: 1
+    year: 2016
+    publisher: "O'Reilly Media"
+    isbn13: "9781491929124"
+    free_url: "https://sre.google/books/"
+    verified: true
+  - id: van-steen-ds4
+    title: "Distributed Systems"
+    authors: ["Maarten van Steen", "Andrew S. Tanenbaum"]
+    edition: 4
+    year: 2023
+    publisher: "Maarten van Steen (distributed-systems.net)"
+    isbn13: "9789081540636"
+    free_url: "https://www.distributed-systems.net/index.php/books/ds4/"
+    verified: true
+
+papers:
+  - {id: raft-2014, title: "In Search of an Understandable Consensus Algorithm", authors: ["Diego Ongaro", "John Ousterhout"], venue: "USENIX ATC", year: 2014, url: "https://raft.github.io/raft.pdf", verified: false}
+  - {id: dynamo-2007, title: "Dynamo: Amazon's Highly Available Key-value Store", authors: ["Giuseppe DeCandia", "et al."], venue: "SOSP", year: 2007, url: null, verified: false}
+  - {id: borg-2015, title: "Large-scale cluster management at Google with Borg", authors: ["Abhishek Verma", "et al."], venue: "EuroSys", year: 2015, url: null, verified: false}
+  - {id: spanner-2012, title: "Spanner: Google's Globally-Distributed Database", authors: ["James C. Corbett", "et al."], venue: "OSDI", year: 2012, url: null, verified: false}
+
+resources:
+  - {id: kleppmann-course, type: course, title: "Kleppmann distributed systems lecture series (Cambridge)", authors: ["Martin Kleppmann"], url: "https://martin.kleppmann.com", verified: false}
+  - {id: mit-6-5840, type: course, title: "MIT 6.5840 Distributed Systems (formerly 6.824)", authors: ["MIT PDOS"], url: "https://pdos.csail.mit.edu/6.824/", verified: false}
+  - {id: jepsen, type: site, title: "Jepsen consistency models", authors: ["Kyle Kingsbury"], url: "https://jepsen.io/consistency", verified: false}
+  - {id: aws-builders-library, type: site, title: "Amazon Builders' Library", authors: ["Amazon Web Services"], url: "https://aws.amazon.com/builders-library/", verified: false}
+  - {id: system-design-primer, type: repo, title: "The System Design Primer", authors: ["Donne Martin"], url: "https://github.com/donnemartin/system-design-primer", verified: false}
+  - {id: raft-site, type: site, title: "The Raft Consensus Algorithm", authors: ["Diego Ongaro"], url: "https://raft.github.io/", verified: false}
+  - {id: k8s-scheduling, type: docs, title: "Kubernetes scheduling and eviction", authors: ["Kubernetes"], url: "https://kubernetes.io/docs/concepts/scheduling-eviction/", verified: false}
+  - {id: slurm-docs, type: docs, title: "Slurm Workload Manager documentation", authors: ["SchedMD"], url: "https://slurm.schedmd.com/documentation.html", verified: false}
+
+# DDIA 2e chapter numbers are not used except where checked: chapter 1 is "Trade-Offs in Data Systems Architecture".
+# Topic names are used elsewhere because chapter numbering changed between editions.
 modules:
   - id: S01
     title: Foundations and estimation
     weeks: 2
     outcomes: [Back-of-envelope sizing, SLO and error budget design, Latency numbers]
-    deliverable: "estimation cheat sheet"
+    read:
+      - {ref: ddia-2e, chapters: [1]}
+      - {ref: sre-book, topics: ["Embracing Risk", "Service Level Objectives"]}
+      - {ref: system-design-primer, topics: ["back-of-the-envelope calculations"]}
     labs:
       - {id: S01-1, task: "Size 5 systems on paper, then check against real benchmarks", requires: host}
+    deliverable: "estimation cheat sheet"
+    status: todo
   - id: S02
     title: Storage engines and data models
     weeks: 3
     outcomes: [Compare LSM and B-tree, Explain WAL, compaction, indexes]
-    read: ["DDIA ch 2-3"]
+    read:
+      - {ref: ddia-2e, topics: ["storage engines", "LSM-trees", "B-trees", "indexing"]}
     labs:
       - {id: S02-1, task: "Build a toy LSM key-value store in Go", requires: host}
     deliverable: "toy-lsm repo plus design doc"
+    status: todo
   - id: S03
     title: Replication and consistency
     weeks: 3
     outcomes: [Linearizability vs serializability vs eventual, Quorums, conflict resolution, Failure scenarios]
-    read: ["DDIA ch 5, 7, 9", "Dynamo paper"]
+    read:
+      - {ref: ddia-2e, topics: ["replication", "transactions", "consistency and consensus"]}
+      - {ref: van-steen-ds4, topics: ["consistency and replication"]}
+      - {ref: dynamo-2007}
+      - {ref: jepsen, topics: ["consistency model map"]}
+      - {ref: kleppmann-course, topics: ["broadcast and replication", "consistency models"]}
     labs:
       - {id: S03-1, task: "Simulate replication with injected partitions; show anomalies", requires: host}
     deliverable: "consistency model one-pager"
+    status: todo
   - id: S04
     title: Consensus
     weeks: 3
     outcomes: [Explain Raft leader election and log replication, Understand membership changes]
-    read: ["Raft paper", "MIT 6.5840 labs"]
+    read:
+      - {ref: raft-2014}
+      - {ref: raft-site, topics: ["visualization"]}
+      - {ref: mit-6-5840, topics: ["Raft labs"]}
     labs:
       - {id: S04-1, task: "Implement Raft; pass the lab test suite", requires: host}
     deliverable: "raft repo"
+    status: todo
   - id: S05
     title: Partitioning and routing
     weeks: 2
     outcomes: [Consistent hashing, hot-key handling, rebalancing]
+    read:
+      - {ref: ddia-2e, topics: ["sharding", "partitioning", "rebalancing"]}
+      - {ref: dynamo-2007}
     labs:
       - {id: S05-1, task: "Sharded KV with rebalancing under load", requires: host}
     deliverable: "design doc"
+    status: todo
   - id: S06
     title: Messaging and streaming
     weeks: 2
     outcomes: [Delivery semantics, ordering, idempotency, backpressure]
+    read:
+      - {ref: ddia-2e, topics: ["event streams", "stream processing"]}
+      - {ref: aws-builders-library, topics: ["timeouts, retries and backoff with jitter"]}
     labs:
       - {id: S06-1, task: "Build an at-least-once queue and prove idempotent consumers", requires: kind}
     deliverable: "queue design doc"
+    status: todo
   - id: S07
     title: Scheduling and orchestration
     weeks: 3
     outcomes: [Compare Borg, Kubernetes, Slurm models, Bin packing, fairness, preemption, gang scheduling]
-    read: ["Borg paper", "Slurm docs", "Kubernetes scheduler docs"]
+    read:
+      - {ref: borg-2015}
+      - {ref: k8s-scheduling, topics: ["scheduler", "preemption"]}
+      - {ref: slurm-docs, topics: ["scheduling", "gres"]}
     labs:
       - {id: S07-1, task: "Toy scheduler with quotas, priorities, gang scheduling", requires: host}
     deliverable: "scheduler repo plus comparison doc"
+    status: todo
   - id: S08
     title: Multi-tenancy and overload
     weeks: 2
     outcomes: [Quotas, isolation, load shedding, admission control]
+    read:
+      - {ref: sre-book, topics: ["Handling Overload", "Addressing Cascading Failures"]}
+      - {ref: aws-builders-library, topics: ["load shedding", "fairness in multi-tenant systems"]}
     labs:
       - {id: S08-1, task: "Load test and add shedding to a service; show goodput under overload", requires: kind}
     deliverable: "overload playbook"
+    status: todo
   - id: S09
     title: AI infrastructure designs
     weeks: 3
     outcomes: [Design a training cluster and fabric (fat-tree vs NVL72 domains), Checkpointing and failure recovery, Inference serving and batching]
+    read:
+      - {ref: van-steen-ds4, topics: ["fault tolerance"]}
+      - {ref: spanner-2012}
     labs:
       - {id: S09-1, task: "Write 3 full designs: training platform, inference platform, fleet health system", requires: host}
     deliverable: "3 design docs with cost models"
+    status: todo
   - id: S10
     title: Reliability and writing
     weeks: 1
     outcomes: [Failure mode analysis, Postmortem writing, ADR habits]
+    read:
+      - {ref: sre-book, topics: ["Postmortem Culture", "Managing Incidents", "Effective Troubleshooting"]}
     labs:
       - {id: S10-1, task: "Write postmortems for 3 public outages with your own analysis", requires: host}
     deliverable: "postmortem set"
+    status: todo
