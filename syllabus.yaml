@@ -1,0 +1,85 @@
+track: systems-design-principal
+level_from: senior
+level_to: principal
+duration_weeks: 24
+weekly_hours: 6
+spine: "Designing Data-Intensive Applications (Kleppmann); Google SRE book; Borg, Raft, Dynamo, Spanner papers"
+exit_criteria:
+  - Run a 45-minute design interview end to end with explicit tradeoffs, failure modes, and cost
+  - Author 6+ design docs with ADRs in this repo
+  - Build and explain toy versions of consensus, a scheduler, and a KV store
+modules:
+  - id: S01
+    title: Foundations and estimation
+    weeks: 2
+    outcomes: [Back-of-envelope sizing, SLO and error budget design, Latency numbers]
+    deliverable: "estimation cheat sheet"
+    labs:
+      - {id: S01-1, task: "Size 5 systems on paper, then check against real benchmarks", requires: host}
+  - id: S02
+    title: Storage engines and data models
+    weeks: 3
+    outcomes: [Compare LSM and B-tree, Explain WAL, compaction, indexes]
+    read: ["DDIA ch 2-3"]
+    labs:
+      - {id: S02-1, task: "Build a toy LSM key-value store in Go", requires: host}
+    deliverable: "toy-lsm repo plus design doc"
+  - id: S03
+    title: Replication and consistency
+    weeks: 3
+    outcomes: [Linearizability vs serializability vs eventual, Quorums, conflict resolution, Failure scenarios]
+    read: ["DDIA ch 5, 7, 9", "Dynamo paper"]
+    labs:
+      - {id: S03-1, task: "Simulate replication with injected partitions; show anomalies", requires: host}
+    deliverable: "consistency model one-pager"
+  - id: S04
+    title: Consensus
+    weeks: 3
+    outcomes: [Explain Raft leader election and log replication, Understand membership changes]
+    read: ["Raft paper", "MIT 6.5840 labs"]
+    labs:
+      - {id: S04-1, task: "Implement Raft; pass the lab test suite", requires: host}
+    deliverable: "raft repo"
+  - id: S05
+    title: Partitioning and routing
+    weeks: 2
+    outcomes: [Consistent hashing, hot-key handling, rebalancing]
+    labs:
+      - {id: S05-1, task: "Sharded KV with rebalancing under load", requires: host}
+    deliverable: "design doc"
+  - id: S06
+    title: Messaging and streaming
+    weeks: 2
+    outcomes: [Delivery semantics, ordering, idempotency, backpressure]
+    labs:
+      - {id: S06-1, task: "Build an at-least-once queue and prove idempotent consumers", requires: kind}
+    deliverable: "queue design doc"
+  - id: S07
+    title: Scheduling and orchestration
+    weeks: 3
+    outcomes: [Compare Borg, Kubernetes, Slurm models, Bin packing, fairness, preemption, gang scheduling]
+    read: ["Borg paper", "Slurm docs", "Kubernetes scheduler docs"]
+    labs:
+      - {id: S07-1, task: "Toy scheduler with quotas, priorities, gang scheduling", requires: host}
+    deliverable: "scheduler repo plus comparison doc"
+  - id: S08
+    title: Multi-tenancy and overload
+    weeks: 2
+    outcomes: [Quotas, isolation, load shedding, admission control]
+    labs:
+      - {id: S08-1, task: "Load test and add shedding to a service; show goodput under overload", requires: kind}
+    deliverable: "overload playbook"
+  - id: S09
+    title: AI infrastructure designs
+    weeks: 3
+    outcomes: [Design a training cluster and fabric (fat-tree vs NVL72 domains), Checkpointing and failure recovery, Inference serving and batching]
+    labs:
+      - {id: S09-1, task: "Write 3 full designs: training platform, inference platform, fleet health system", requires: host}
+    deliverable: "3 design docs with cost models"
+  - id: S10
+    title: Reliability and writing
+    weeks: 1
+    outcomes: [Failure mode analysis, Postmortem writing, ADR habits]
+    labs:
+      - {id: S10-1, task: "Write postmortems for 3 public outages with your own analysis", requires: host}
+    deliverable: "postmortem set"
